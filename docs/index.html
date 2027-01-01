@@ -1,210 +1,173 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f7f2">
 <title>Scholar Pal</title>
 <style>
 *{box-sizing:border-box}
-:root{--ink:#163c34;--line:#d7ded4;--mint:#dfefde;--paper:#faf9f4}
-body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.6 system-ui,sans-serif}
-button,select,input{font:inherit;color:inherit;border:0;background:none;padding:0}
+:root{color-scheme:light;--paper:#f7f7f2;--surface:#fffefa;--rail:#eeefe8;--ink:#202b25;--muted:#56645b;--line:#d9ddd3;--accent:#24644c;--on-accent:#fffefa;--selected:#dce8db;--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--serif:Georgia,"Times New Roman",serif;--head:66px;--player:84px}
+html{scroll-padding-top:calc(var(--head) + 24px);scroll-padding-bottom:calc(var(--player) + 24px);scrollbar-color:#a2afa2 var(--paper)}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.6 var(--sans);accent-color:var(--accent)}
+::selection{background:#c4ddc8;color:#183d2b}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
 button,select,summary{cursor:pointer}
-button:hover,a:hover,summary:hover{text-decoration:underline}
-header,footer,.row,article>div{display:flex;align-items:center;gap:14px}
-header{border-bottom:1px solid var(--line);padding:18px 5%;justify-content:space-between}
-strong{font: bold 25px Georgia;letter-spacing:-1px}
-input{border:1px solid var(--line);padding:8px 14px;border-radius:30px;width:min(42vw,310px);font-size:14px;background:white}
-main{display:grid;grid-template-columns:200px minmax(0,790px);gap:6vw;margin:48px auto 140px;padding:0 5%;max-width:1300px}
-nav{position:sticky;top:32px;align-self:start}
-nav button{display:block;text-align:left;padding:11px 15px;width:100%;border-radius:8px;font-size:15px;white-space:nowrap}
-nav span,small{font:600 11px monospace;letter-spacing:1.5px;text-transform:uppercase;color:#537565}
-nav span{margin-right:15px}
-[aria-current=true]{background:var(--mint);font-weight:650}
+button,a,input,select,summary{ -webkit-tap-highlight-color:transparent }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button{border:0;background:none;line-height:1.3}
+button:disabled{opacity:.45;cursor:not-allowed}
+a{color:var(--accent);text-underline-offset:3px}
+.icon{display:inline-block;width:18px;height:18px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.skip{position:fixed;left:12px;top:-100px;z-index:20;background:var(--surface);padding:10px 14px}.skip:focus{top:12px}
+header{height:var(--head);display:grid;grid-template-columns:240px minmax(0,1fr) auto;align-items:center;gap:24px;padding:0 30px;border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:0;z-index:6}
+.brand{display:flex;align-items:center;gap:10px;width:max-content;color:var(--ink);font:600 19px/1 var(--sans);letter-spacing:-.035em;white-space:nowrap}
+.brand svg{width:30px;height:30px;flex:none}
+.search{display:flex;align-items:center;gap:10px;max-width:440px;width:100%;margin:auto;border:1px solid var(--line);border-radius:7px;background:var(--paper);padding:0 12px;color:var(--muted)}
+.search:focus-within{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.search input{min-width:0;width:100%;height:39px;background:none;border:0;outline:none;caret-color:var(--accent);font-size:14px}.search input::placeholder{color:var(--muted)}.search input:focus-visible{outline:none}
+.source-link{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:650;text-decoration:none;white-space:nowrap}.source-link:hover{text-decoration:underline}
+.workspace{display:grid;grid-template-columns:240px minmax(0,1fr) 220px;max-width:1500px;margin:0 auto;min-height:calc(100vh - var(--head));padding-bottom:var(--player)}
+.sidebar{border-right:1px solid var(--line);padding:30px 16px 24px 22px;background:var(--rail);position:sticky;top:var(--head);align-self:start;min-height:calc(100vh - var(--head) - var(--player));max-height:calc(100vh - var(--head) - var(--player));overflow:auto}
+.sidebar h2,.outline h2{margin:0 8px 12px;color:var(--muted);font:650 12px/1.4 var(--sans)}
+nav{display:grid;gap:3px}
+nav button{display:flex;align-items:center;gap:11px;text-align:left;padding:10px 9px;min-height:44px;width:100%;border-radius:6px;font-size:14px;white-space:nowrap;color:var(--muted);transition:background 140ms,color 140ms}
+nav button .nav-count{margin-left:auto;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+nav button:hover{background:#e4e8df;color:var(--ink)}
+nav button[aria-current=page]{background:var(--selected);font-weight:650;color:var(--accent)}
+.paper-details{border-top:1px solid var(--line);margin:25px 8px 0;padding-top:17px;color:var(--muted);font-size:12px;line-height:1.7}.paper-details b{display:block;font-weight:650;color:var(--ink);font-size:13px;margin-bottom:4px}.paper-details p{margin:0}
+main{min-width:0;padding:44px clamp(28px,4.3vw,70px) 58px}
+.reading{max-width:760px;margin:0 auto;overflow-wrap:anywhere}
+.paper-header{margin-bottom:28px}
 h1,h2,h3,p{margin:0}
-h1,h2{font:normal clamp(36px,4.6vw,64px)/1.06 Georgia;letter-spacing:-.035em;margin:14px 0 18px}
-h2{font-size:34px;margin:36px 0 0}
-h3{font: bold 21px/1.3 Georgia;flex:1}
-section,dialog{overflow-wrap:anywhere}
-#finding{background:var(--mint);padding:23px 28px;border-radius:12px;font:22px/1.45 Georgia;margin-top:30px;border-left:4px solid #509275}
-article{padding:23px 0;border-bottom:1px solid var(--line)}
-article p,li{margin-top:12px;color:#324641;white-space:pre-line}
-article button,a,summary{font-size:14px;color:#21624d}
-article button{padding:4px 10px;border:1px solid var(--line);border-radius:18px}
-article button:hover{background:var(--mint)}
-details{margin-top:15px}
-code{display:block;background:white;font:24px Georgia;padding:18px;text-align:center;margin:16px 0}
-.timeline{border-left:2px solid #94bc9c;padding-left:24px;position:relative}
-.timeline:before{content:"";position:absolute;left:-7px;top:30px;background:#38755e;border-radius:50%;width:12px;height:12px}
-footer{position:fixed;bottom:0;left:0;right:0;background:#103930;color:white;padding:16px 5%;gap:20px}
-footer div{flex:1;min-width:0}
-footer b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
-footer small{color:#afe3bd}
-footer button{font-size:19px}
-#play{background:#cbf497;color:#123a31;border-radius:50%;width:46px;height:46px;flex:none}
-select option{color:#123a31}
-dialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(620px,96%);height:100%;max-height:100%;border:0;background:var(--paper);color:inherit;padding:32px}
-dialog::backdrop{background:#10282066}
-pre{white-space:pre-wrap;font:17px/1.6 Georgia}
-@media(max-width:760px){
-main{display:block;margin-top:0}
-nav{display:flex;overflow:auto;top:0;background:var(--paper);padding:12px 0;z-index:1;margin-bottom:18px}
-nav span{display:none}
-footer{gap:10px;padding:12px 4%}
-strong{font-size:21px}
-#finding{font-size:19px;padding:16px}
-}
+h1{font:400 46px/1.09 var(--serif);letter-spacing:-.035em;text-wrap:balance;color:var(--ink);margin:0 0 15px}
+.byline{font-size:14px;line-height:1.65;color:var(--muted);max-width:70ch}
+#finding{background:var(--selected);padding:20px 23px;margin:26px 0 36px;border-radius:7px}
+#finding h2{font:650 12px/1.4 var(--sans);color:var(--accent);margin:0 0 8px}
+#finding p{font:400 23px/1.43 var(--serif);letter-spacing:-.012em}
+.section-heading{font:600 20px/1.3 var(--sans);letter-spacing:-.025em;margin:0;padding-bottom:13px;border-bottom:1px solid var(--line)}
+.results-label{font-size:13px;color:var(--muted);margin-bottom:10px}
+article{position:relative;padding:23px 0 24px;border-bottom:1px solid var(--line);scroll-margin-top:12px}
+article .article-meta{color:var(--muted);font-size:12px;line-height:1.4;font-weight:600;margin:0 0 7px;font-variant-numeric:tabular-nums}
+.article-head{display:flex;align-items:flex-start;gap:9px;justify-content:space-between}
+article h3{font:600 21px/1.3 var(--serif);letter-spacing:-.012em;min-width:0;flex:1}
+.actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+.citation,.listen{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;min-height:34px;padding:6px 8px;border-radius:5px;text-decoration:none;color:var(--accent);font-weight:600}
+.citation{border:1px solid var(--line);background:var(--surface);font-variant-numeric:tabular-nums}.citation:hover,.listen:hover{background:var(--selected)}
+.citation .icon,.listen .icon{width:14px;height:14px}.citation.static{color:var(--muted);background:none;border-color:transparent}
+article p,article li{font-size:15px;line-height:1.75;color:#35423a;white-space:pre-line;max-width:75ch}
+article p{margin-top:10px}article li+li{margin-top:9px}
+.formula{margin:16px 0 13px;padding:24px 16px;border:1px solid var(--line);border-radius:7px;background:var(--surface);font:400 23px/1.55 var(--serif);text-align:center;overflow-wrap:anywhere;white-space:pre-wrap}
+.math-details{margin-top:17px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}
+.math-details summary{padding:12px 15px;color:var(--accent);font-size:14px;font-weight:650;list-style:none;display:flex;align-items:center;gap:9px;min-height:44px}.math-details summary::-webkit-details-marker{display:none}.math-details summary .icon{transition:transform 150ms}.math-details[open] summary .icon{transform:rotate(90deg)}
+.math-details[open] summary{border-bottom:1px solid var(--line)}.derivation{padding:0 17px 18px}.derivation ol{padding-left:22px;margin:16px 0}.derivation h4{font-size:13px;margin:17px 0 0}.derivation p{margin-top:6px}
+.read-original{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:13px;font-weight:600}.read-original .icon{width:14px;height:14px}
+.timeline{margin-left:11px;border-left:1px solid #99b4a0;padding-left:22px}.timeline:before{content:"";position:absolute;left:-5px;top:29px;width:9px;height:9px;border-radius:100%;background:var(--accent);border:2px solid var(--paper)}
+.empty{padding:28px 0;color:var(--muted)}
+.outline{padding:32px 24px 24px 12px;position:sticky;top:var(--head);align-self:start;max-height:calc(100vh - var(--head) - var(--player));overflow:auto}.outline h2{margin:0 0 12px;border-bottom:1px solid var(--line);padding-bottom:12px}.outline ul{margin:0;padding:0;list-style:none;display:grid;gap:11px}.outline a{display:block;font-size:13px;color:var(--muted);line-height:1.4;text-decoration:none;overflow-wrap:anywhere}.outline a:hover{color:var(--accent);text-decoration:underline}
+footer{position:fixed;bottom:0;left:0;right:0;z-index:8;min-height:var(--player);background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:22px;padding:12px 30px;padding-bottom:max(12px,env(safe-area-inset-bottom));}
+.track{display:flex;align-items:center;min-width:0;gap:12px}.track-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:7px;background:var(--selected);color:var(--accent);flex:none}.track-mark .icon{width:24px;height:24px}.track-text{min-width:0}.track b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:650}.track small{display:block;color:var(--muted);font-size:12px;line-height:1.3;margin-bottom:3px;font-variant-numeric:tabular-nums}
+.transport{display:flex;align-items:center;gap:10px}.transport button{display:grid;place-items:center;width:42px;height:42px;border-radius:7px;color:var(--accent)}.transport button:not(:disabled):hover{background:var(--selected)}.transport #play{width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--on-accent)}.transport #play:hover{background:#174c39}.transport #play .icon{width:20px;height:20px;fill:currentColor;stroke-width:1.3}.transport #prev .icon,.transport #next .icon{width:21px;height:21px}
+.player-end{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:0}.chapter-progress{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:8px;white-space:nowrap}.chapter-progress progress{width:70px;height:6px;accent-color:var(--accent);border-radius:4px}.speed{font-size:12px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:5px;white-space:nowrap}select{border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:7px 5px;min-height:40px;font-size:13px}
+dialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(630px,100%);height:100%;max-height:100%;max-width:100%;border:0;border-left:1px solid var(--line);background:var(--surface);color:inherit;padding:26px 30px;overflow:auto}dialog::backdrop{background:#172a246b}.dialog-head{position:sticky;top:-26px;background:var(--surface);padding:17px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line)}.dialog-head h2{font:400 25px/1.2 var(--serif)}.dialog-head button{display:flex;gap:6px;align-items:center;min-height:44px;font-size:14px;padding:8px;color:var(--accent);border-radius:5px}.dialog-head button:hover{background:var(--selected)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.75 var(--serif);margin:22px 0}
+@media(max-width:1190px){.workspace{grid-template-columns:220px minmax(0,1fr)}.outline{display:none}header{grid-template-columns:220px minmax(0,1fr) auto}.sidebar{padding-left:14px}.chapter-progress progress{display:none}}
+@media(max-width:760px){:root{--head:112px;--player:108px}header{height:var(--head);padding:12px 18px;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:9px;align-content:center}.brand{font-size:18px}.source-link{grid-column:2;grid-row:1}.search{grid-row:2;grid-column:1/-1;max-width:none}.search input{height:38px}.workspace{display:block}.sidebar{position:sticky;top:var(--head);z-index:5;min-height:0;max-height:none;overflow:visible;padding:0 12px;background:var(--rail);border:0;border-bottom:1px solid var(--line)}.sidebar h2,.paper-details{display:none}nav{display:flex;overflow-x:auto;gap:4px;scrollbar-width:thin;padding:7px 0}nav button{width:auto;min-height:42px;padding:8px 10px;gap:6px}.nav-count{display:none}nav button .icon{width:16px;height:16px}html{scroll-padding-top:calc(var(--head) + 65px)}main{padding:25px 20px 32px}h1{font-size:34px;margin-bottom:12px}.paper-header{margin-bottom:23px}.byline{font-size:13px}#finding{padding:17px;margin:20px 0 28px}#finding p{font-size:21px}.article-head{flex-wrap:wrap;gap:8px}article h3{flex:1 1 170px;font-size:20px}.actions{justify-content:flex-start;flex-wrap:wrap;max-width:100%}.citation,.listen{min-height:44px}.formula{font-size:19px;padding:18px 12px}.section-heading{font-size:18px}footer{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:5px 12px;padding:9px 15px;padding-bottom:max(9px,env(safe-area-inset-bottom))}.track{grid-column:1/-1;gap:8px}.track-mark{width:31px;height:31px}.track-mark .icon{width:18px;height:18px}.track small{font-size:11px}.track b{font-size:13px}.transport{grid-column:1;gap:6px}.transport button{width:40px;height:40px}.transport #play{width:42px;height:42px}.player-end{grid-column:2;justify-content:flex-end}.chapter-progress{display:none}.speed>span{display:none}select{min-height:40px}.dialog-head{top:-20px}dialog{padding:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
-<header><div class="row"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><path fill="#22745b" d="M1 4Q10 3 15 9V29Q9 24 1 25Z"/><path fill="#77ad68" d="M31 4Q22 3 17 9V29Q23 24 31 25Z"/><circle cx="16" cy="4" r="3" fill="#ef9953"/></svg><strong>Scholar Pal</strong></div>
-<input type="search" placeholder="Search this guide" aria-label="Search this guide"></header>
-<main>
-<nav aria-label="Study sections"></nav>
-<section>
-<small id="meta"></small>
-<h1></h1>
-<p id="by"></p>
-<p id="finding"></p>
-<h2></h2>
-<div id="content"></div>
-</section>
-</main>
-<footer>
-<div><small id="status" aria-live="polite"></small><b></b></div>
-<button id="prev" aria-label="Previous chapter">⏮</button>
-<button id="play" aria-label="Play or pause">▶</button>
-<button id="next" aria-label="Next chapter">⏭</button>
-<select aria-label="Narration speed"><option value=".8">0.8×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+</head>
+<body>
+<a class="skip" href="#main">Skip to guide</a>
+<header>
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32"><path fill="#24644c" d="M2 5c5 0 9.6 1.8 13 5.2V29C11.6 25.6 7.5 24 2 24Z"/><path fill="#7b9d77" d="M30 5c-5 0-9.6 1.8-13 5.2V29c3.4-3.4 7.5-5 13-5Z"/><circle cx="16" cy="4" r="2.7" fill="#bd8246"/></svg>Scholar Pal</div>
+  <label class="search"><span id="search-icon" aria-hidden="true"></span><input type="search" placeholder="Search the guide" aria-label="Search the guide"></label>
+  <a class="source-link" id="paper-link" hidden>Original paper</a>
+</header>
+<div class="workspace">
+  <aside class="sidebar"><h2>Study guide</h2><nav aria-label="Study sections"></nav><div class="paper-details"><b id="rail-title"></b><p id="meta"></p></div></aside>
+  <main id="main" tabindex="-1"><div class="reading">
+    <div class="paper-header"><h1></h1><p class="byline" id="by"></p></div>
+    <div id="finding"><h2>Central finding</h2><p></p></div>
+    <h2 class="section-heading" id="section-heading"></h2>
+    <div id="content"></div>
+  </div></main>
+  <aside class="outline" aria-label="On this page" hidden><h2>On this page</h2><ul></ul></aside>
+</div>
+<footer aria-label="Audiobook player">
+  <div class="track"><div class="track-mark" aria-hidden="true"></div><div class="track-text"><small id="status" aria-live="polite"></small><b></b></div></div>
+  <div class="transport"><button id="prev" aria-label="Previous chapter"></button><button id="play" aria-label="Play chapter"></button><button id="next" aria-label="Next chapter"></button></div>
+  <div class="player-end"><div class="chapter-progress"><span id="position"></span><progress aria-label="Chapter position"></progress></div><label class="speed"><span>Speed</span><select aria-label="Narration speed"><option value=".8">0.8×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>
 </footer>
-<dialog><div class="row"><h3></h3><button>Close ×</button></div><pre></pre></dialog>
+<dialog aria-labelledby="source-title"><div class="dialog-head"><h2 id="source-title"></h2><button>Close</button></div><pre></pre></dialog>
 <script>
 const [guide,pages,pdf]=[{"title": "Attention Is All You Need", "authors": "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, \u0141ukasz Kaiser and Illia Polosukhin \u00b7 NeurIPS 2017", "finding": "The Transformer lets each token draw information directly from other tokens. During training, it can do this for a whole sentence at once.", "summary": [{"title": "Why translation was slow", "body": "A recurrent encoder has to finish one state before computing the next. Can we keep context while removing that dependency? The authors test an encoder and decoder built around attention and position-wise networks.", "page": 2}, {"title": "How information moves", "body": "Six encoder layers refine source tokens. Six decoder layers combine the visible target prefix with encoder outputs. A causal mask hides future targets. Generating a translation still proceeds one token at a time.", "page": 3}, {"title": "28.4 BLEU on English \u2192 German", "body": "On WMT 2014, Table 2 reports 27.3 for the base model and 28.4 for the large model, versus 26.36 for the ConvS2S ensemble. The large model scored 41.8 on English \u2192 French. BLEU measures reference overlap, not the percentage of sentences translated correctly.", "page": 8}, {"title": "Do more heads always help?", "body": "In Table 3, one head scores 24.9 development BLEU, eight score 25.8 and thirty-two score 25.4. These runs change the dimension per head. Eight worked well in this setup, but the table does not establish an optimum for every model.", "page": 9}, {"title": "The cost of a direct connection", "body": "Every position can reach every other position in one attention layer. Dense attention also computes a quadratic number of scores. Doubling sequence length quadruples the number of pairs.", "page": 6}], "background": [{"title": "Vectors as token descriptions", "body": "Picture each word position as a row of numbers. A learned matrix can turn the row into a question, a matching signature or a message. These projections are called queries, keys and values.", "page": 4}, {"title": "Why order needs a signal", "body": "Rearrange the rows of an unmasked self-attention input and the output rows rearrange with them. Position encodings make the same word at two positions distinguishable before mixing begins.", "page": 6}, {"title": "Teacher forcing and masking", "body": "Training supplies the shifted target sequence. A triangular mask prevents each row from using the answer it must predict. This makes parallel training compatible with left-to-right prediction.", "page": 5}], "math": [{"title": "Scaled dot-product attention", "formula": "Attention(Q, K, V) = softmax(QK\u1d40 / \u221ad\u2096) V", "symbols": "With n queries and m memories, Q has shape n \u00d7 d\u2096, K is m \u00d7 d\u2096 and V is m \u00d7 d\u1d65. The widths d\u2096 and d\u1d65 count key and value features. T denotes transpose.", "steps": ["Multiply Q by the transpose of K. Each entry of the n \u00d7 m matrix compares one query with one key.", "For independent, centered unit-variance components, the dot product has variance d\u2096. Dividing by \u221ad\u2096 restores unit variance under those assumptions.", "Apply softmax across each row. Exponentiate each scaled score and divide by that row\u2019s sum of exponentials.", "Multiply the weights by V. The result has n rows and d\u1d65 columns."], "example": "Teaching example with d\u2096 = 4. Raw scores [2, 0] become [1, 0]. Softmax gives [0.731, 0.269]. With scalar values 10 and 2, the output is approximately 7.85.", "page": 4}, {"title": "Multi-head attention", "formula": "MultiHead = Concat(head\u2081, \u2026, head\u2095) W\u1d3c", "symbols": "h is the head count. Each head uses separate query, key and value projections. W\u1d3c maps the joined features back to model width.", "steps": ["Compute attention separately in each projected space.", "Concatenate outputs along the feature dimension to obtain h \u00d7 d\u1d65 features per position.", "Project those features together so downstream layers can use combinations of heads."], "example": "Eight heads producing 64 features each yield 512 features per token. For ten query positions the concatenation is a 10 \u00d7 512 matrix.", "page": 5}], "glossary": [{"title": "BLEU", "body": "A translation metric based on matching sequences of words against references, with a penalty for overly short outputs.", "page": 8}, {"title": "Cross-attention", "body": "The decoder supplies queries and the encoder supplies keys and values. Each target position can retrieve different source information.", "page": 5}, {"title": "Feed-forward network", "body": "A shared two-layer transformation applied separately to every position. In the base design the width grows from 512 to 2048 and returns to 512.", "page": 5}, {"title": "Residual connection", "body": "A path that adds the sublayer input to its output. The original model then normalizes the sum.", "page": 3}, {"title": "Self-attention", "body": "Queries, keys and values all come from the same sequence. Each position mixes messages from the positions it can see.", "page": 5}, {"title": "Softmax", "body": "Converts a row of real scores into nonnegative weights summing to one. Larger score differences create more concentrated weights.", "page": 4}], "lineage": [{"year": "2014", "title": "Sutskever et al. \u00b7 Sequence to Sequence Learning with Neural Networks", "body": "The encoder\u2013decoder approach maps one sequence into another using recurrent networks. The Transformer keeps the division of labor and changes how positions communicate.", "url": "https://arxiv.org/abs/1409.3215", "page": 2}, {"year": "2014", "title": "Bahdanau et al. \u00b7 Neural Machine Translation by Jointly Learning to Align and Translate", "body": "A decoder can retrieve a different blend of source states at each step. The Transformer uses this idea across sequences and also relies on attention within each sequence.", "url": "https://arxiv.org/abs/1409.0473", "page": 2}, {"year": "2017", "title": "Gehring et al. \u00b7 Convolutional Sequence to Sequence Learning", "body": "Convolutions also enable parallel training across positions. The Transformer uses direct attention links where a convolutional stack would propagate information across neighborhoods.", "url": "https://arxiv.org/abs/1705.03122", "page": 2}], "chapters": [{"title": "A sentence in parallel", "body": "Imagine translating the sentence, the keys beside the cabinet are missing. To choose the plural verb, you need to connect it to keys, even though cabinet sits closer. How can a network learn which earlier word matters? This is the problem we will follow through the Transformer.", "page": 2}, {"title": "The recurrent bottleneck", "body": "A recurrent network passes a state from one word to the next. Even with a very fast processor, calculating the fifth state requires the fourth. Training on many sentences helps, but within each sentence the dependency remains.", "page": 2}, {"title": "Learning to align", "body": "Earlier translation systems learned to look back at different source words as they decoded. The authors take that retrieval mechanism and put it to work inside the encoder as well. Now words in the same sentence can exchange information directly.", "page": 2}, {"title": "Three roles for one word", "body": "Each position creates three descriptions. Its query asks what would be useful. Its key advertises what it can match. Its value carries the information other positions receive. All three are learned projections of the same starting vector in self attention.", "page": 4}, {"title": "Scoring a match", "body": "Take a query and a key. Multiply their corresponding coordinates and add the products. That gives one score. Repeat for every key, and you have a whole row of possible matches for one position.", "page": 4}, {"title": "Why divide by a square root?", "body": "Suppose each product is independent, with mean zero and variance one. Adding sixty four products gives variance sixty four. The standard deviation is eight. Dividing by eight keeps the spread manageable and reduces the chance of an almost saturated softmax.", "page": 4}, {"title": "A calculation by ear", "body": "Here is a small example. Two raw scores are two and zero. With four key features, divide by two. The scores are now one and zero. Exponentiating and normalizing assigns roughly seventy three percent to the first message and twenty seven percent to the second. If the messages are ten and two, the mixture is about seven point eight five.", "page": 4}, {"title": "Several views at once", "body": "A single mixture can blur distinct relationships. Multiple heads form separate mixtures using different learned projections. Eight heads with sixty four output features each give five hundred and twelve features when joined. A final matrix learns to combine them.", "page": 5}, {"title": "Where order enters", "body": "Consider the sentences, dogs chase cats, and cats chase dogs. Both contain the same words. The model adds a distinctive pattern of slow and fast waves at each position, so each token also carries a clue about where it sits.", "page": 6}, {"title": "Inside the encoder", "body": "After attention gathers context, a small network transforms each position separately. The same network is reused across positions within the layer. Residual paths carry the earlier representation forward. Repeating this process lets later layers work with richer context.", "page": 3}, {"title": "Keeping the future hidden", "body": "During training the correct translation is available. To prevent cheating, the decoder receives shifted inputs and blocks attention to future positions. That lets the model practice many predictions at once without exposing their answers.", "page": 5}, {"title": "Reading across languages", "body": "The decoder also consults the completed source representation. The question comes from the target side, while the searchable keys and their messages come from the source. This is where the two sequences meet.", "page": 5}, {"title": "Training the model", "body": "The authors use Adam and change the learning rate over time. They first increase it during warmup, then decrease it with the inverse square root of the step count. An architecture comparison should keep this training recipe in mind.", "page": 7}, {"title": "Reading the benchmark", "body": "On the English to German translation benchmark, the base Transformer scored twenty seven point three BLEU. The large model scored twenty eight point four. That is a difference of one point one points. It does not tell us how many individual translations a human would prefer.", "page": 8}, {"title": "Testing the head count", "body": "In a separate development comparison, one head scored twenty four point nine. Eight reached twenty five point eight. Thirty two dropped back to twenty five point four. More heads also meant narrower projections, so the result reflects that tradeoff.", "page": 9}, {"title": "Reading attention maps", "body": "The appendix visualizes which words receive weight in particular heads. Follow one query at a time and compare its strongest links across heads. A strong link is a useful clue. Establishing that the link caused a prediction would require a further test.", "page": 13}, {"title": "The price of direct access", "body": "A hundred positions give ten thousand possible pairs per head. A thousand positions give a million. Short paths between words are attractive, but the score matrix grows quickly. Also remember that a translation still has to be generated one step at a time.", "page": 6}, {"title": "A question to take away", "body": "Return to the missing keys. Could a model keep the connection between keys and are while skipping most unrelated pairs? Try varying the distance between the words and measuring agreement accuracy alongside memory use. That would test what we gain and lose by restricting attention.", "page": 6}]}, [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], "https://arxiv.org/pdf/1706.03762"];
 const $=s=>document.querySelector(s);
 const set=(s,t)=>$(s).textContent=t;
+const shapes={book:'<path d="M3 4h8a2 2 0 0 1 2 2v14a3 3 0 0 0-3-2H3zM21 4h-6a2 2 0 0 0-2 2v14a3 3 0 0 1 3-2h5z"/>',layers:'<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',math:'<path d="M19 4H6l7 8-7 8h13M4 4v16"/>',glossary:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',lineage:'<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7v10M6 12h10"/>',audio:'<path d="M3 12v-1a9 9 0 0 1 18 0v1M3 12h3a2 2 0 0 1 2 2v5H5a2 2 0 0 1-2-2zM21 12h-3a2 2 0 0 0-2 2v5h3a2 2 0 0 0 2-2z"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',external:'<path d="M13 5h6v6M19 5l-9 9M19 13v6H5V5h6"/>',arrow:'<path d="m9 6 6 6-6 6"/>',play:'<path d="m8 5 12 7-12 7z"/>',pause:'<path d="M8 5h3v14H8zM15 5h3v14h-3z"/>',prev:'<path d="M5 5v14M19 5 8 12l11 7z"/>',next:'<path d="M19 5v14M5 5l11 7-11 7z"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>'};
+function icon(name){
+  const el=document.createElementNS('http://www.w3.org/2000/svg','svg');el.setAttribute('class','icon');el.setAttribute('viewBox','0 0 24 24');el.setAttribute('aria-hidden','true');el.innerHTML=shapes[name];return el;
+}
 function add(parent,tag,value=''){
-  const child=document.createElement(tag);
-  child.textContent=value;
-  parent.append(child);
-  return child;
+  const child=document.createElement(tag);child.textContent=value;parent.append(child);return child;
 }
+function action(parent,tag,label,symbol,className){const el=add(parent,tag,label);el.className=className;if(symbol)el.append(icon(symbol));return el;}
 document.title=guide.title+' · Scholar Pal';
-set('h1',guide.title);
-set('#by',guide.authors);
-set('#meta','Study guide   /   '+pages.length+' pp.   /   '+guide.chapters.length+' audio chapters');
-set('#finding',guide.finding);
+set('#rail-title',guide.title);set('#meta',pages.length+' pages · '+guide.chapters.length+' audio chapters');set('#finding p',guide.finding);
+$('#search-icon').append(icon('search'));$('.track-mark').append(icon('audio'));$('#prev').append(icon('prev'));$('#next').append(icon('next'));$('dialog button').append(icon('close'));
+if(pdf){const link=$('#paper-link');link.hidden=false;link.href=pdf;link.target='_blank';link.rel='noopener noreferrer';link.append(icon('external'));}
 const labels={summary:'Overview',background:'Foundations',math:'Math lab',glossary:'Glossary',lineage:'Research lineage',chapters:'Audiobook'};
+const navIcons={summary:'book',background:'layers',math:'math',glossary:'glossary',lineage:'lineage',chapters:'audio'};
 let section='summary';
-function showSource(page){
-  set('dialog h3','Source · Page '+page);
-  set('pre',pages[page-1]||'No text on this page');
-  $('dialog').showModal();
-  $('dialog').scrollTop=0;
-}
+function showSource(page){set('#source-title','Source · Page '+page);set('pre',pages[page-1]||'No text on this page');$('dialog').showModal();$('dialog').scrollTop=0;}
 $('dialog button').onclick=()=>$('dialog').close();
-Object.entries(labels).forEach(([key,name],i)=>{
-  const button=add($('nav'),'button');
-  button.dataset.key=key;
-  add(button,'span','0'+(i+1));
-  button.append(name);
-  button.onclick=()=>{
-    section=key;
-    $('input').value='';
-    draw();
-    window.scrollTo(0,0);
-  };
+Object.entries(labels).forEach(([key,name])=>{
+  const button=add($('nav'),'button');button.dataset.key=key;button.append(icon(navIcons[key]));add(button,'span',name);const count=add(button,'span',String(guide[key].length));count.className='nav-count';count.setAttribute('aria-hidden','true');
+  button.onclick=()=>{section=key;$('input').value='';draw();window.scrollTo(0,0);};
 });
 function draw(){
-  const query=$('input').value.trim().toLowerCase();
-  for(const button of document.querySelectorAll('nav button'))
-    button.setAttribute('aria-current',!query && button.dataset.key===section);
-  $('#finding').hidden=!!query || section!=='summary';
-  set('h2',query?'Search results':labels[section]);
-  const box=$('#content');
-  box.replaceChildren();
+  const query=$('input').value.trim().toLowerCase();const overview=!query&&section==='summary';
+  for(const button of document.querySelectorAll('nav button')){if(!query&&button.dataset.key===section)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');}
+  set('h1',query?'Search results':overview?guide.title:labels[section]);set('#by',overview?guide.authors:guide.title);$('#finding').hidden=!overview;$('#section-heading').hidden=!overview&&!query;set('#section-heading',query?'Matches':'Overview');
+  const box=$('#content');box.replaceChildren();const outline=$('.outline');const toc=outline.querySelector('ul');toc.replaceChildren();
+  let matches=0;
   for(const key of query?Object.keys(labels):[section]){
     guide[key].forEach((item,i)=>{
-      if(query && !Object.values(item).join(' ').toLowerCase().includes(query))return;
-      const card=add(box,'article');
-      if(key==='lineage')card.className='timeline';
-      if(query || item.year || key==='chapters')
-        add(card,'small',labels[key]+(item.year?' · '+item.year:key==='chapters'?' · '+(i+1):''));
-      const head=add(card,'div');
-      add(head,'h3',item.title);
-      if(key==='chapters')add(head,'button','▶ Listen').onclick=()=>start(i);
-      if(pages[item.page-1]!==null){
-        add(head,'button','p. '+item.page+' ↗').onclick=()=>showSource(item.page);
-      }else if(pdf){
-        const source=add(head,'a','p. '+item.page+' ↗');
-        source.href=pdf.split('#')[0]+'#page='+item.page;
-        source.target='_blank';
-        source.rel='noopener noreferrer';
-      }else add(head,'small','p. '+item.page);
+      if(query&&!Object.values(item).join(' ').toLowerCase().includes(query))return;
+      matches++;const card=add(box,'article');card.id='entry-'+key+'-'+(i+1);if(key==='lineage')card.className='timeline';
+      if(query||item.year||key==='chapters'){const meta=add(card,'p',query?labels[key]+(item.year?' · '+item.year:key==='chapters'?' · Chapter '+(i+1):''):item.year?String(item.year):'Chapter '+(i+1));meta.className='article-meta';}
+      const head=add(card,'div');head.className='article-head';add(head,'h3',item.title);const actions=add(head,'div');actions.className='actions';
+      if(key==='chapters'){const btn=action(actions,'button','Listen','play','listen');btn.setAttribute('aria-label','Listen to chapter '+(i+1)+': '+item.title);btn.onclick=()=>start(i);}
+      if(pages[item.page-1]!==null){const source=action(actions,'button','p. '+item.page,'external','citation');source.setAttribute('aria-label','Read source page '+item.page);source.onclick=()=>showSource(item.page);}
+      else if(pdf){const source=action(actions,'a','p. '+item.page,'external','citation');source.href=pdf.split('#')[0]+'#page='+item.page;source.target='_blank';source.rel='noopener noreferrer';source.setAttribute('aria-label','Open original PDF, page '+item.page);}
+      else add(actions,'span','p. '+item.page).className='citation static';
       if(key==='math'){
-        add(card,'code',item.formula);
-        add(card,'p',item.symbols);
-        const detail=add(card,'details');
-        add(detail,'summary','Derivation and worked example');
-        const list=add(detail,'ol');
-        item.steps.forEach(step=>add(list,'li',step));
-        add(detail,'p',item.example);
-        detail.open=!!query;
+        add(card,'div',item.formula).className='formula';add(card,'p',item.symbols);
+        const detail=add(card,'details');detail.className='math-details';const summary=add(detail,'summary');summary.append(icon('arrow'));add(summary,'span','Derivation and worked example');const body=add(detail,'div');body.className='derivation';const list=add(body,'ol');item.steps.forEach(step=>add(list,'li',step));add(body,'h4','Worked example');add(body,'p',item.example);detail.open=!!query;
       }else add(card,'p',item.body);
-      if(key==='lineage' && item.url){
-        const link=add(card,'a','Read original ↗');
-        link.href=item.url;
-        link.target='_blank';
-        link.rel='noopener noreferrer';
-      }
+      if(key==='lineage'&&item.url){const link=action(card,'a','Read original','external','read-original');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';}
+      const li=add(toc,'li');const anchor=add(li,'a',item.title);anchor.href='#'+card.id;
     });
   }
-  if(!box.childElementCount)add(box,'p',query?'No matches.':'No entries provided for this paper.');
+  outline.hidden=matches<2||!!query;
+  if(query)set('#section-heading',matches+' '+(matches===1?'match':'matches'));
+  if(!matches)add(box,'p',query?'No matches. Try a different term.':'No entries provided for this paper.').className='empty';
 }
-$('input').oninput=draw;
-draw();
-
-const chapters=guide.chapters, synth=window.speechSynthesis;
-let chapter=0, playing=false, token=0, part=0, chunks=[];
+$('input').oninput=draw;draw();
+const chapters=guide.chapters,synth=window.speechSynthesis;
+let chapter=0,playing=false,token=0,part=0,chunks=[];
 function update(message){
-  set('#status',message||'Audiobook · '+(chapter+1)+' / '+chapters.length);
-  set('footer b',chapters[chapter].title);
-  set('#play',playing?'Ⅱ':'▶');
+  set('#status',message||(playing?'Playing · Audiobook':'Audiobook'));set('footer b',chapters[chapter].title);set('#position',(chapter+1)+' / '+chapters.length);const progress=$('progress');progress.max=chapters.length;progress.value=chapter+1;
+  const button=$('#play');button.replaceChildren(icon(playing?'pause':'play'));button.setAttribute('aria-label',playing?'Pause chapter':'Play chapter');button.setAttribute('aria-pressed',String(playing));$('#prev').disabled=chapter===0;$('#next').disabled=chapter===chapters.length-1;
 }
-function stop(){
-  ++token;
-  playing=false;
-  synth?.cancel();
-  update();
-}
+function stop(){++token;playing=false;synth?.cancel();update();}
 function speak(){
-  if(!synth || !window.SpeechSynthesisUtterance){
-    update('Speech unavailable · see lecture.txt');
-    return;
-  }
-  playing=true;
-  update();
-  const id=++token;
-  const utterance=new SpeechSynthesisUtterance(chunks[part]);
-  utterance.rate=Number($('select').value);
-  utterance.onend=()=>{
-    if(id!==token)return;
-    if(++part<chunks.length)speak();
-    else if(chapter+1<chapters.length)start(chapter+1);
-    else{stop();part=0;update('Lecture complete')}
-  };
-  utterance.onerror=()=>{
-    if(id===token){stop();update('Voice unavailable · see lecture.txt')}
-  };
-  synth.speak(utterance);
+  if(!synth||!window.SpeechSynthesisUtterance){update('Speech unavailable · open Audiobook');return;}
+  playing=true;update();const id=++token;const utterance=new SpeechSynthesisUtterance(chunks[part]);utterance.rate=Number($('select').value);
+  utterance.onend=()=>{if(id!==token)return;if(++part<chunks.length)speak();else if(chapter+1<chapters.length)start(chapter+1);else{stop();part=0;update('Lecture complete');}};
+  utterance.onerror=()=>{if(id===token){stop();update('Voice unavailable · open Audiobook');}};synth.speak(utterance);
 }
-function start(i){
-  stop();
-  chapter=i;
-  part=0;
-  chunks=chapters[i].body.trim().match(/[\s\S]{1,180}(?:\s|$)|[\s\S]{1,180}/g);
-  speak();
-}
-$('#play').onclick=()=>playing?stop():chunks.length?speak():start(chapter);
-$('#prev').onclick=()=>start(Math.max(0,chapter-1));
-$('#next').onclick=()=>start(Math.min(chapters.length-1,chapter+1));
-$('select').onchange=()=>{if(playing){stop();speak()}};
-update();
+function start(i){stop();chapter=i;part=0;chunks=chapters[i].body.trim().match(/[\s\S]{1,180}(?:\s|$)|[\s\S]{1,180}/g);speak();}
+$('#play').onclick=()=>playing?stop():chunks.length?speak():start(chapter);$('#prev').onclick=()=>start(Math.max(0,chapter-1));$('#next').onclick=()=>start(Math.min(chapters.length-1,chapter+1));$('select').onchange=()=>{if(playing){stop();speak();}};update();
 </script>
+</body>
 </html>

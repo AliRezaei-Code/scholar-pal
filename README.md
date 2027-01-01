@@ -2,7 +2,7 @@
 
 Turn a research paper into a searchable study guide and a chaptered audio lecture with your own coding agent. Open the resulting HTML file directly in your browser. The reader needs no server, account or CDN.
 
-[![Scholar Pal feature tour showing the Transformer guide, math, research lineage, audio player and Pages publishing](media/overview.gif)](media/scholar-pal.mp4)
+[![Scholar Pal animated feature tour: the Transformer study guide, math lab, research lineage, audiobook and Pages publishing](media/overview.gif)](media/scholar-pal.mp4)
 
 [Watch the 28-second launch film](https://raw.githubusercontent.com/AliRezaei-Code/scholar-pal/main/media/scholar-pal.mp4) · [Fork Scholar Pal](https://github.com/AliRezaei-Code/scholar-pal/fork) · [Read the original paper](https://arxiv.org/abs/1706.03762)
 
@@ -95,6 +95,6 @@ Validation checks field types, page bounds and HTTPS link format. It cannot veri
 
 ## Development
 
-Run `python -m unittest discover -s tests` and `python -m scholarpal demo studies/local-demo`. The Python runtime uses only the standard library. Contributions to the agent presets, teaching brief and reader are welcome.
+Run `python -m unittest discover -s tests` and `python -m scholarpal demo studies/local-demo`. The Python runtime uses only the standard library. To regenerate the silent, editorial motion graphics, install Pillow and FFmpeg and run `python tools/render_media.py`. See [DESIGN.md](DESIGN.md) for the reader and media design system. Contributions to the agent presets, teaching brief and reader are welcome.
 
 [MIT license](LICENSE)
