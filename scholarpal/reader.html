@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scholar Pal</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163c34;--line:#d7ded4;--mint:#dfefde;--paper:#faf9f4}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.6 system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit;border:0;background:none;padding:0}
+button,select,summary{cursor:pointer}
+button:hover,a:hover,summary:hover{text-decoration:underline}
+header,footer,.row,article>div{display:flex;align-items:center;gap:14px}
+header{border-bottom:1px solid var(--line);padding:18px 5%;justify-content:space-between}
+strong{font: bold 25px Georgia;letter-spacing:-1px}
+input{border:1px solid var(--line);padding:8px 14px;border-radius:30px;width:min(42vw,310px);font-size:14px;background:white}
+main{display:grid;grid-template-columns:200px minmax(0,790px);gap:6vw;margin:48px auto 140px;padding:0 5%;max-width:1300px}
+nav{position:sticky;top:32px;align-self:start}
+nav button{display:block;text-align:left;padding:11px 15px;width:100%;border-radius:8px;font-size:15px;white-space:nowrap}
+nav span,small{font:600 11px monospace;letter-spacing:1.5px;text-transform:uppercase;color:#537565}
+nav span{margin-right:15px}
+[aria-current=true]{background:var(--mint);font-weight:650}
+h1,h2,h3,p{margin:0}
+h1,h2{font:normal clamp(36px,4.6vw,64px)/1.06 Georgia;letter-spacing:-.035em;margin:14px 0 18px}
+h2{font-size:34px;margin:36px 0 0}
+h3{font: bold 21px/1.3 Georgia;flex:1}
+section,dialog{overflow-wrap:anywhere}
+#finding{background:var(--mint);padding:23px 28px;border-radius:12px;font:22px/1.45 Georgia;margin-top:30px;border-left:4px solid #509275}
+article{padding:23px 0;border-bottom:1px solid var(--line)}
+article p,li{margin-top:12px;color:#324641;white-space:pre-line}
+article button,a,summary{font-size:14px;color:#21624d}
+article button{padding:4px 10px;border:1px solid var(--line);border-radius:18px}
+article button:hover{background:var(--mint)}
+details{margin-top:15px}
+code{display:block;background:white;font:24px Georgia;padding:18px;text-align:center;margin:16px 0}
+.timeline{border-left:2px solid #94bc9c;padding-left:24px;position:relative}
+.timeline:before{content:"";position:absolute;left:-7px;top:30px;background:#38755e;border-radius:50%;width:12px;height:12px}
+footer{position:fixed;bottom:0;left:0;right:0;background:#103930;color:white;padding:16px 5%;gap:20px}
+footer div{flex:1;min-width:0}
+footer b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+footer small{color:#afe3bd}
+footer button{font-size:19px}
+#play{background:#cbf497;color:#123a31;border-radius:50%;width:46px;height:46px;flex:none}
+select option{color:#123a31}
+dialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(620px,96%);height:100%;max-height:100%;border:0;background:var(--paper);color:inherit;padding:32px}
+dialog::backdrop{background:#10282066}
+pre{white-space:pre-wrap;font:17px/1.6 Georgia}
+@media(max-width:760px){
+main{display:block;margin-top:0}
+nav{display:flex;overflow:auto;top:0;background:var(--paper);padding:12px 0;z-index:1;margin-bottom:18px}
+nav span{display:none}
+footer{gap:10px;padding:12px 4%}
+strong{font-size:21px}
+#finding{font-size:19px;padding:16px}
+}
+</style>
+<header><div class="row"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><path fill="#22745b" d="M1 4Q10 3 15 9V29Q9 24 1 25Z"/><path fill="#77ad68" d="M31 4Q22 3 17 9V29Q23 24 31 25Z"/><circle cx="16" cy="4" r="3" fill="#ef9953"/></svg><strong>Scholar Pal</strong></div>
+<input type="search" placeholder="Search this guide" aria-label="Search this guide"></header>
+<main>
+<nav aria-label="Study sections"></nav>
+<section>
+<small id="meta"></small>
+<h1></h1>
+<p id="by"></p>
+<p id="finding"></p>
+<h2></h2>
+<div id="content"></div>
+</section>
+</main>
+<footer>
+<div><small id="status" aria-live="polite"></small><b></b></div>
+<button id="prev" aria-label="Previous chapter">⏮</button>
+<button id="play" aria-label="Play or pause">▶</button>
+<button id="next" aria-label="Next chapter">⏭</button>
+<select aria-label="Narration speed"><option value=".8">0.8×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+</footer>
+<dialog><div class="row"><h3></h3><button>Close ×</button></div><pre></pre></dialog>
+<script>
+const [guide,pages]=__DATA__;
+const $=s=>document.querySelector(s);
+const set=(s,t)=>$(s).textContent=t;
+function add(parent,tag,value=''){
+  const child=document.createElement(tag);
+  child.textContent=value;
+  parent.append(child);
+  return child;
+}
+document.title=guide.title+' · Scholar Pal';
+set('h1',guide.title);
+set('#by',guide.authors);
+set('#meta','Study guide   /   '+pages.length+' pp.   /   '+guide.chapters.length+' audio chapters');
+set('#finding',guide.finding);
+const labels={summary:'Overview',background:'Foundations',math:'Math lab',glossary:'Glossary',lineage:'Research lineage',chapters:'Audiobook'};
+let section='summary';
+function showSource(page){
+  set('dialog h3','Source · Page '+page);
+  set('pre',pages[page-1]||'No text on this page');
+  $('dialog').showModal();
+  $('dialog').scrollTop=0;
+}
+$('dialog button').onclick=()=>$('dialog').close();
+Object.entries(labels).forEach(([key,name],i)=>{
+  const button=add($('nav'),'button');
+  button.dataset.key=key;
+  add(button,'span','0'+(i+1));
+  button.append(name);
+  button.onclick=()=>{
+    section=key;
+    $('input').value='';
+    draw();
+    window.scrollTo(0,0);
+  };
+});
+function draw(){
+  const query=$('input').value.trim().toLowerCase();
+  for(const button of document.querySelectorAll('nav button'))
+    button.setAttribute('aria-current',!query && button.dataset.key===section);
+  $('#finding').hidden=!!query || section!=='summary';
+  set('h2',query?'Search results':labels[section]);
+  const box=$('#content');
+  box.replaceChildren();
+  for(const key of query?Object.keys(labels):[section]){
+    guide[key].forEach((item,i)=>{
+      if(query && !Object.values(item).join(' ').toLowerCase().includes(query))return;
+      const card=add(box,'article');
+      if(key==='lineage')card.className='timeline';
+      if(query || item.year || key==='chapters')
+        add(card,'small',labels[key]+(item.year?' · '+item.year:key==='chapters'?' · '+(i+1):''));
+      const head=add(card,'div');
+      add(head,'h3',item.title);
+      if(key==='chapters')add(head,'button','▶ Listen').onclick=()=>start(i);
+      add(head,'button','p. '+item.page+' ↗').onclick=()=>showSource(item.page);
+      if(key==='math'){
+        add(card,'code',item.formula);
+        add(card,'p',item.symbols);
+        const detail=add(card,'details');
+        add(detail,'summary','Derivation and worked example');
+        const list=add(detail,'ol');
+        item.steps.forEach(step=>add(list,'li',step));
+        add(detail,'p',item.example);
+        detail.open=!!query;
+      }else add(card,'p',item.body);
+      if(key==='lineage' && item.url){
+        const link=add(card,'a','Read original ↗');
+        link.href=item.url;
+        link.target='_blank';
+        link.rel='noopener noreferrer';
+      }
+    });
+  }
+  if(!box.childElementCount)add(box,'p',query?'No matches.':'No entries provided for this paper.');
+}
+$('input').oninput=draw;
+draw();
+
+const chapters=guide.chapters, synth=window.speechSynthesis;
+let chapter=0, playing=false, token=0, part=0, chunks=[];
+function update(message){
+  set('#status',message||'Audiobook · '+(chapter+1)+' / '+chapters.length);
+  set('footer b',chapters[chapter].title);
+  set('#play',playing?'Ⅱ':'▶');
+}
+function stop(){
+  ++token;
+  playing=false;
+  synth?.cancel();
+  update();
+}
+function speak(){
+  if(!synth || !window.SpeechSynthesisUtterance){
+    update('Speech unavailable · see lecture.txt');
+    return;
+  }
+  playing=true;
+  update();
+  const id=++token;
+  const utterance=new SpeechSynthesisUtterance(chunks[part]);
+  utterance.rate=Number($('select').value);
+  utterance.onend=()=>{
+    if(id!==token)return;
+    if(++part<chunks.length)speak();
+    else if(chapter+1<chapters.length)start(chapter+1);
+    else{stop();part=0;update('Lecture complete')}
+  };
+  utterance.onerror=()=>{
+    if(id===token){stop();update('Voice unavailable · see lecture.txt')}
+  };
+  synth.speak(utterance);
+}
+function start(i){
+  stop();
+  chapter=i;
+  part=0;
+  chunks=chapters[i].body.trim().match(/[\s\S]{1,180}(?:\s|$)|[\s\S]{1,180}/g);
+  speak();
+}
+$('#play').onclick=()=>playing?stop():chunks.length?speak():start(chapter);
+$('#prev').onclick=()=>start(Math.max(0,chapter-1));
+$('#next').onclick=()=>start(Math.min(chapters.length-1,chapter+1));
+$('select').onchange=()=>{if(playing){stop();speak()}};
+update();
+</script>
+</html>

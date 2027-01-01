@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scholar-pal"
+version = "0.1.0"
+requires-python = ">=3.10"
+description = "Turn research papers into interactive guides and narrated lectures with your own agent"
+readme = "README.md"
+license = {file = "LICENSE"}
+
+[project.scripts]
+scholar-pal = "scholarpal.__main__:main"
+
+[tool.setuptools]
+packages = ["scholarpal"]
+
+[tool.setuptools.package-data]
+scholarpal = ["*.html", "*.md", "*.json"]

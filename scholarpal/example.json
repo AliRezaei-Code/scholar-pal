@@ -1,0 +1,15 @@
+{
+  "title": "How much should a new observation count?",
+  "authors": "Scholar Pal · Worked example",
+  "finding": "A running mean gives the fourth observation one quarter of the weight, even when the latest measurement signals a change.",
+  "summary": [
+    {"title":"The problem","body":"A sensor sends one reading at a time. Keeping the entire history costs memory. Can we still recover the exact average?","page":1},
+    {"title":"The update","body":"Keep just a count and a mean. Divide the residual by the new count and add it to the old mean.","page":1},
+    {"title":"Where it fails","body":"The update reproduces the historical mean in exact arithmetic. If the environment changes suddenly, older samples dominate. This demonstration makes no empirical claim about sensor accuracy.","page":2}
+  ],
+  "background":[{"title":"Weighted averages","body":"Imagine balancing masses on a line. Three equal readings at 4 and one at 12 balance at 6. Moving the heavier group changes the balance point more.","page":1}],
+  "math":[{"title":"Online mean","formula":"μₙ = μₙ₋₁ + (xₙ − μₙ₋₁) / n","symbols":"n counts observations. xₙ is the latest scalar reading. μₙ is the scalar mean after n readings.","steps":["Initialize the mean with the first observation.","Recover the previous sum as (n − 1) μₙ₋₁.","Add xₙ and divide by n. Collect the previous mean terms to obtain the update."],"example":"After 4, 4, 4 the mean is 4. Reading 12 gives 4 + (12 − 4) / 4 = 6.","page":1}],
+  "glossary":[{"title":"Residual","body":"The new reading minus the current prediction. Here the residual is 8.","page":1},{"title":"Adaptation","body":"How quickly the estimate follows a persistent change in the signal.","page":2}],
+  "lineage":[{"year":"1962","title":"B. P. Welford · Note on a Method for Calculating Corrected Sums of Squares and Products","body":"Related prior work on streaming statistics. Our example uses only the mean update and leaves out variance estimation.","url":"https://doi.org/10.1080/00401706.1962.10490022","page":2}],
+  "chapters":[{"title":"The fourth observation","body":"Picture a thermometer that has reported four degrees three times. Suddenly it reads twelve. What should the display show if it promises the average? The new reading sits eight degrees above our estimate. It represents one of four readings, so we move one quarter of that gap. Two degrees higher brings us to six.","page":1},{"title":"When history gets in the way","body":"Now imagine the thermometer moved indoors. Six degrees is still a faithful average, but it describes neither room very well. Before choosing an update rule, ask which quantity the display should estimate. A recent window might serve us better if the goal is to follow the current room.","page":2}]
+}
