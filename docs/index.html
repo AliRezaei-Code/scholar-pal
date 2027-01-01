@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scholar Pal</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163c34;--line:#d7ded4;--mint:#dfefde;--paper:#faf9f4}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.6 system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit;border:0;background:none;padding:0}
+button,select,summary{cursor:pointer}
+button:hover,a:hover,summary:hover{text-decoration:underline}
+header,footer,.row,article>div{display:flex;align-items:center;gap:14px}
+header{border-bottom:1px solid var(--line);padding:18px 5%;justify-content:space-between}
+strong{font: bold 25px Georgia;letter-spacing:-1px}
+input{border:1px solid var(--line);padding:8px 14px;border-radius:30px;width:min(42vw,310px);font-size:14px;background:white}
+main{display:grid;grid-template-columns:200px minmax(0,790px);gap:6vw;margin:48px auto 140px;padding:0 5%;max-width:1300px}
+nav{position:sticky;top:32px;align-self:start}
+nav button{display:block;text-align:left;padding:11px 15px;width:100%;border-radius:8px;font-size:15px;white-space:nowrap}
+nav span,small{font:600 11px monospace;letter-spacing:1.5px;text-transform:uppercase;color:#537565}
+nav span{margin-right:15px}
+[aria-current=true]{background:var(--mint);font-weight:650}
+h1,h2,h3,p{margin:0}
+h1,h2{font:normal clamp(36px,4.6vw,64px)/1.06 Georgia;letter-spacing:-.035em;margin:14px 0 18px}
+h2{font-size:34px;margin:36px 0 0}
+h3{font: bold 21px/1.3 Georgia;flex:1}
+section,dialog{overflow-wrap:anywhere}
+#finding{background:var(--mint);padding:23px 28px;border-radius:12px;font:22px/1.45 Georgia;margin-top:30px;border-left:4px solid #509275}
+article{padding:23px 0;border-bottom:1px solid var(--line)}
+article p,li{margin-top:12px;color:#324641;white-space:pre-line}
+article button,a,summary{font-size:14px;color:#21624d}
+article button{padding:4px 10px;border:1px solid var(--line);border-radius:18px}
+article button:hover{background:var(--mint)}
+details{margin-top:15px}
+code{display:block;background:white;font:24px Georgia;padding:18px;text-align:center;margin:16px 0}
+.timeline{border-left:2px solid #94bc9c;padding-left:24px;position:relative}
+.timeline:before{content:"";position:absolute;left:-7px;top:30px;background:#38755e;border-radius:50%;width:12px;height:12px}
+footer{position:fixed;bottom:0;left:0;right:0;background:#103930;color:white;padding:16px 5%;gap:20px}
+footer div{flex:1;min-width:0}
+footer b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+footer small{color:#afe3bd}
+footer button{font-size:19px}
+#play{background:#cbf497;color:#123a31;border-radius:50%;width:46px;height:46px;flex:none}
+select option{color:#123a31}
+dialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(620px,96%);height:100%;max-height:100%;border:0;background:var(--paper);color:inherit;padding:32px}
+dialog::backdrop{background:#10282066}
+pre{white-space:pre-wrap;font:17px/1.6 Georgia}
+@media(max-width:760px){
+main{display:block;margin-top:0}
+nav{display:flex;overflow:auto;top:0;background:var(--paper);padding:12px 0;z-index:1;margin-bottom:18px}
+nav span{display:none}
+footer{gap:10px;padding:12px 4%}
+strong{font-size:21px}
+#finding{font-size:19px;padding:16px}
+}
+</style>
+<header><div class="row"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><path fill="#22745b" d="M1 4Q10 3 15 9V29Q9 24 1 25Z"/><path fill="#77ad68" d="M31 4Q22 3 17 9V29Q23 24 31 25Z"/><circle cx="16" cy="4" r="3" fill="#ef9953"/></svg><strong>Scholar Pal</strong></div>
+<input type="search" placeholder="Search this guide" aria-label="Search this guide"></header>
+<main>
+<nav aria-label="Study sections"></nav>
+<section>
+<small id="meta"></small>
+<h1></h1>
+<p id="by"></p>
+<p id="finding"></p>
+<h2></h2>
+<div id="content"></div>
+</section>
+</main>
+<footer>
+<div><small id="status" aria-live="polite"></small><b></b></div>
+<button id="prev" aria-label="Previous chapter">⏮</button>
+<button id="play" aria-label="Play or pause">▶</button>
+<button id="next" aria-label="Next chapter">⏭</button>
+<select aria-label="Narration speed"><option value=".8">0.8×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+</footer>
+<dialog><div class="row"><h3></h3><button>Close ×</button></div><pre></pre></dialog>
+<script>
+const [guide,pages,pdf]=[{"title": "Attention Is All You Need", "authors": "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, \u0141ukasz Kaiser and Illia Polosukhin \u00b7 NeurIPS 2017", "finding": "The Transformer lets each token draw information directly from other tokens. During training, it can do this for a whole sentence at once.", "summary": [{"title": "Why translation was slow", "body": "A recurrent encoder has to finish one state before computing the next. Can we keep context while removing that dependency? The authors test an encoder and decoder built around attention and position-wise networks.", "page": 2}, {"title": "How information moves", "body": "Six encoder layers refine source tokens. Six decoder layers combine the visible target prefix with encoder outputs. A causal mask hides future targets. Generating a translation still proceeds one token at a time.", "page": 3}, {"title": "28.4 BLEU on English \u2192 German", "body": "On WMT 2014, Table 2 reports 27.3 for the base model and 28.4 for the large model, versus 26.36 for the ConvS2S ensemble. The large model scored 41.8 on English \u2192 French. BLEU measures reference overlap, not the percentage of sentences translated correctly.", "page": 8}, {"title": "Do more heads always help?", "body": "In Table 3, one head scores 24.9 development BLEU, eight score 25.8 and thirty-two score 25.4. These runs change the dimension per head. Eight worked well in this setup, but the table does not establish an optimum for every model.", "page": 9}, {"title": "The cost of a direct connection", "body": "Every position can reach every other position in one attention layer. Dense attention also computes a quadratic number of scores. Doubling sequence length quadruples the number of pairs.", "page": 6}], "background": [{"title": "Vectors as token descriptions", "body": "Picture each word position as a row of numbers. A learned matrix can turn the row into a question, a matching signature or a message. These projections are called queries, keys and values.", "page": 4}, {"title": "Why order needs a signal", "body": "Rearrange the rows of an unmasked self-attention input and the output rows rearrange with them. Position encodings make the same word at two positions distinguishable before mixing begins.", "page": 6}, {"title": "Teacher forcing and masking", "body": "Training supplies the shifted target sequence. A triangular mask prevents each row from using the answer it must predict. This makes parallel training compatible with left-to-right prediction.", "page": 5}], "math": [{"title": "Scaled dot-product attention", "formula": "Attention(Q, K, V) = softmax(QK\u1d40 / \u221ad\u2096) V", "symbols": "With n queries and m memories, Q has shape n \u00d7 d\u2096, K is m \u00d7 d\u2096 and V is m \u00d7 d\u1d65. The widths d\u2096 and d\u1d65 count key and value features. T denotes transpose.", "steps": ["Multiply Q by the transpose of K. Each entry of the n \u00d7 m matrix compares one query with one key.", "For independent, centered unit-variance components, the dot product has variance d\u2096. Dividing by \u221ad\u2096 restores unit variance under those assumptions.", "Apply softmax across each row. Exponentiate each scaled score and divide by that row\u2019s sum of exponentials.", "Multiply the weights by V. The result has n rows and d\u1d65 columns."], "example": "Teaching example with d\u2096 = 4. Raw scores [2, 0] become [1, 0]. Softmax gives [0.731, 0.269]. With scalar values 10 and 2, the output is approximately 7.85.", "page": 4}, {"title": "Multi-head attention", "formula": "MultiHead = Concat(head\u2081, \u2026, head\u2095) W\u1d3c", "symbols": "h is the head count. Each head uses separate query, key and value projections. W\u1d3c maps the joined features back to model width.", "steps": ["Compute attention separately in each projected space.", "Concatenate outputs along the feature dimension to obtain h \u00d7 d\u1d65 features per position.", "Project those features together so downstream layers can use combinations of heads."], "example": "Eight heads producing 64 features each yield 512 features per token. For ten query positions the concatenation is a 10 \u00d7 512 matrix.", "page": 5}], "glossary": [{"title": "BLEU", "body": "A translation metric based on matching sequences of words against references, with a penalty for overly short outputs.", "page": 8}, {"title": "Cross-attention", "body": "The decoder supplies queries and the encoder supplies keys and values. Each target position can retrieve different source information.", "page": 5}, {"title": "Feed-forward network", "body": "A shared two-layer transformation applied separately to every position. In the base design the width grows from 512 to 2048 and returns to 512.", "page": 5}, {"title": "Residual connection", "body": "A path that adds the sublayer input to its output. The original model then normalizes the sum.", "page": 3}, {"title": "Self-attention", "body": "Queries, keys and values all come from the same sequence. Each position mixes messages from the positions it can see.", "page": 5}, {"title": "Softmax", "body": "Converts a row of real scores into nonnegative weights summing to one. Larger score differences create more concentrated weights.", "page": 4}], "lineage": [{"year": "2014", "title": "Sutskever et al. \u00b7 Sequence to Sequence Learning with Neural Networks", "body": "The encoder\u2013decoder approach maps one sequence into another using recurrent networks. The Transformer keeps the division of labor and changes how positions communicate.", "url": "https://arxiv.org/abs/1409.3215", "page": 2}, {"year": "2014", "title": "Bahdanau et al. \u00b7 Neural Machine Translation by Jointly Learning to Align and Translate", "body": "A decoder can retrieve a different blend of source states at each step. The Transformer uses this idea across sequences and also relies on attention within each sequence.", "url": "https://arxiv.org/abs/1409.0473", "page": 2}, {"year": "2017", "title": "Gehring et al. \u00b7 Convolutional Sequence to Sequence Learning", "body": "Convolutions also enable parallel training across positions. The Transformer uses direct attention links where a convolutional stack would propagate information across neighborhoods.", "url": "https://arxiv.org/abs/1705.03122", "page": 2}], "chapters": [{"title": "A sentence in parallel", "body": "Imagine translating the sentence, the keys beside the cabinet are missing. To choose the plural verb, you need to connect it to keys, even though cabinet sits closer. How can a network learn which earlier word matters? This is the problem we will follow through the Transformer.", "page": 2}, {"title": "The recurrent bottleneck", "body": "A recurrent network passes a state from one word to the next. Even with a very fast processor, calculating the fifth state requires the fourth. Training on many sentences helps, but within each sentence the dependency remains.", "page": 2}, {"title": "Learning to align", "body": "Earlier translation systems learned to look back at different source words as they decoded. The authors take that retrieval mechanism and put it to work inside the encoder as well. Now words in the same sentence can exchange information directly.", "page": 2}, {"title": "Three roles for one word", "body": "Each position creates three descriptions. Its query asks what would be useful. Its key advertises what it can match. Its value carries the information other positions receive. All three are learned projections of the same starting vector in self attention.", "page": 4}, {"title": "Scoring a match", "body": "Take a query and a key. Multiply their corresponding coordinates and add the products. That gives one score. Repeat for every key, and you have a whole row of possible matches for one position.", "page": 4}, {"title": "Why divide by a square root?", "body": "Suppose each product is independent, with mean zero and variance one. Adding sixty four products gives variance sixty four. The standard deviation is eight. Dividing by eight keeps the spread manageable and reduces the chance of an almost saturated softmax.", "page": 4}, {"title": "A calculation by ear", "body": "Here is a small example. Two raw scores are two and zero. With four key features, divide by two. The scores are now one and zero. Exponentiating and normalizing assigns roughly seventy three percent to the first message and twenty seven percent to the second. If the messages are ten and two, the mixture is about seven point eight five.", "page": 4}, {"title": "Several views at once", "body": "A single mixture can blur distinct relationships. Multiple heads form separate mixtures using different learned projections. Eight heads with sixty four output features each give five hundred and twelve features when joined. A final matrix learns to combine them.", "page": 5}, {"title": "Where order enters", "body": "Consider the sentences, dogs chase cats, and cats chase dogs. Both contain the same words. The model adds a distinctive pattern of slow and fast waves at each position, so each token also carries a clue about where it sits.", "page": 6}, {"title": "Inside the encoder", "body": "After attention gathers context, a small network transforms each position separately. The same network is reused across positions within the layer. Residual paths carry the earlier representation forward. Repeating this process lets later layers work with richer context.", "page": 3}, {"title": "Keeping the future hidden", "body": "During training the correct translation is available. To prevent cheating, the decoder receives shifted inputs and blocks attention to future positions. That lets the model practice many predictions at once without exposing their answers.", "page": 5}, {"title": "Reading across languages", "body": "The decoder also consults the completed source representation. The question comes from the target side, while the searchable keys and their messages come from the source. This is where the two sequences meet.", "page": 5}, {"title": "Training the model", "body": "The authors use Adam and change the learning rate over time. They first increase it during warmup, then decrease it with the inverse square root of the step count. An architecture comparison should keep this training recipe in mind.", "page": 7}, {"title": "Reading the benchmark", "body": "On the English to German translation benchmark, the base Transformer scored twenty seven point three BLEU. The large model scored twenty eight point four. That is a difference of one point one points. It does not tell us how many individual translations a human would prefer.", "page": 8}, {"title": "Testing the head count", "body": "In a separate development comparison, one head scored twenty four point nine. Eight reached twenty five point eight. Thirty two dropped back to twenty five point four. More heads also meant narrower projections, so the result reflects that tradeoff.", "page": 9}, {"title": "Reading attention maps", "body": "The appendix visualizes which words receive weight in particular heads. Follow one query at a time and compare its strongest links across heads. A strong link is a useful clue. Establishing that the link caused a prediction would require a further test.", "page": 13}, {"title": "The price of direct access", "body": "A hundred positions give ten thousand possible pairs per head. A thousand positions give a million. Short paths between words are attractive, but the score matrix grows quickly. Also remember that a translation still has to be generated one step at a time.", "page": 6}, {"title": "A question to take away", "body": "Return to the missing keys. Could a model keep the connection between keys and are while skipping most unrelated pairs? Try varying the distance between the words and measuring agreement accuracy alongside memory use. That would test what we gain and lose by restricting attention.", "page": 6}]}, [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], "https://arxiv.org/pdf/1706.03762"];
+const $=s=>document.querySelector(s);
+const set=(s,t)=>$(s).textContent=t;
+function add(parent,tag,value=''){
+  const child=document.createElement(tag);
+  child.textContent=value;
+  parent.append(child);
+  return child;
+}
+document.title=guide.title+' · Scholar Pal';
+set('h1',guide.title);
+set('#by',guide.authors);
+set('#meta','Study guide   /   '+pages.length+' pp.   /   '+guide.chapters.length+' audio chapters');
+set('#finding',guide.finding);
+const labels={summary:'Overview',background:'Foundations',math:'Math lab',glossary:'Glossary',lineage:'Research lineage',chapters:'Audiobook'};
+let section='summary';
+function showSource(page){
+  set('dialog h3','Source · Page '+page);
+  set('pre',pages[page-1]||'No text on this page');
+  $('dialog').showModal();
+  $('dialog').scrollTop=0;
+}
+$('dialog button').onclick=()=>$('dialog').close();
+Object.entries(labels).forEach(([key,name],i)=>{
+  const button=add($('nav'),'button');
+  button.dataset.key=key;
+  add(button,'span','0'+(i+1));
+  button.append(name);
+  button.onclick=()=>{
+    section=key;
+    $('input').value='';
+    draw();
+    window.scrollTo(0,0);
+  };
+});
+function draw(){
+  const query=$('input').value.trim().toLowerCase();
+  for(const button of document.querySelectorAll('nav button'))
+    button.setAttribute('aria-current',!query && button.dataset.key===section);
+  $('#finding').hidden=!!query || section!=='summary';
+  set('h2',query?'Search results':labels[section]);
+  const box=$('#content');
+  box.replaceChildren();
+  for(const key of query?Object.keys(labels):[section]){
+    guide[key].forEach((item,i)=>{
+      if(query && !Object.values(item).join(' ').toLowerCase().includes(query))return;
+      const card=add(box,'article');
+      if(key==='lineage')card.className='timeline';
+      if(query || item.year || key==='chapters')
+        add(card,'small',labels[key]+(item.year?' · '+item.year:key==='chapters'?' · '+(i+1):''));
+      const head=add(card,'div');
+      add(head,'h3',item.title);
+      if(key==='chapters')add(head,'button','▶ Listen').onclick=()=>start(i);
+      if(pages[item.page-1]!==null){
+        add(head,'button','p. '+item.page+' ↗').onclick=()=>showSource(item.page);
+      }else if(pdf){
+        const source=add(head,'a','p. '+item.page+' ↗');
+        source.href=pdf.split('#')[0]+'#page='+item.page;
+        source.target='_blank';
+        source.rel='noopener noreferrer';
+      }else add(head,'small','p. '+item.page);
+      if(key==='math'){
+        add(card,'code',item.formula);
+        add(card,'p',item.symbols);
+        const detail=add(card,'details');
+        add(detail,'summary','Derivation and worked example');
+        const list=add(detail,'ol');
+        item.steps.forEach(step=>add(list,'li',step));
+        add(detail,'p',item.example);
+        detail.open=!!query;
+      }else add(card,'p',item.body);
+      if(key==='lineage' && item.url){
+        const link=add(card,'a','Read original ↗');
+        link.href=item.url;
+        link.target='_blank';
+        link.rel='noopener noreferrer';
+      }
+    });
+  }
+  if(!box.childElementCount)add(box,'p',query?'No matches.':'No entries provided for this paper.');
+}
+$('input').oninput=draw;
+draw();
+
+const chapters=guide.chapters, synth=window.speechSynthesis;
+let chapter=0, playing=false, token=0, part=0, chunks=[];
+function update(message){
+  set('#status',message||'Audiobook · '+(chapter+1)+' / '+chapters.length);
+  set('footer b',chapters[chapter].title);
+  set('#play',playing?'Ⅱ':'▶');
+}
+function stop(){
+  ++token;
+  playing=false;
+  synth?.cancel();
+  update();
+}
+function speak(){
+  if(!synth || !window.SpeechSynthesisUtterance){
+    update('Speech unavailable · see lecture.txt');
+    return;
+  }
+  playing=true;
+  update();
+  const id=++token;
+  const utterance=new SpeechSynthesisUtterance(chunks[part]);
+  utterance.rate=Number($('select').value);
+  utterance.onend=()=>{
+    if(id!==token)return;
+    if(++part<chunks.length)speak();
+    else if(chapter+1<chapters.length)start(chapter+1);
+    else{stop();part=0;update('Lecture complete')}
+  };
+  utterance.onerror=()=>{
+    if(id===token){stop();update('Voice unavailable · see lecture.txt')}
+  };
+  synth.speak(utterance);
+}
+function start(i){
+  stop();
+  chapter=i;
+  part=0;
+  chunks=chapters[i].body.trim().match(/[\s\S]{1,180}(?:\s|$)|[\s\S]{1,180}/g);
+  speak();
+}
+$('#play').onclick=()=>playing?stop():chunks.length?speak():start(chapter);
+$('#prev').onclick=()=>start(Math.max(0,chapter-1));
+$('#next').onclick=()=>start(Math.min(chapters.length-1,chapter+1));
+$('select').onchange=()=>{if(playing){stop();speak()}};
+update();
+</script>
+</html>

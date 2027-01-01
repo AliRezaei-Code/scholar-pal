@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scholarpal.__main__ import ROOT, generate, prepare, read, render, validate, write
+from scholarpal.__main__ import ROOT, generate, prepare, publish, read, render, validate, write
 
 
 class StudyTests(unittest.TestCase):
@@ -49,3 +49,25 @@ class StudyTests(unittest.TestCase):
     def test_preserve_existing_study(self):
         with self.assertRaises(FileExistsError):
             prepare(str(ROOT / "sample.md"), self.folder, "")
+
+    def test_public_export(self):
+        site = self.folder.parent / "docs"
+        self.guide["internal"] = "private notes"
+        self.guide["summary"][0]["draft"] = "private draft"
+        write(self.folder / "guide.json", json.dumps(self.guide))
+        publish(self.folder, site, "https://example.org/paper.pdf")
+        page = read(site / "index.html")
+        self.assertNotIn("private", page)
+        self.assertNotIn("A sensor emits scalar readings", page)
+        self.assertIn("https://example.org/paper.pdf", page)
+        self.assertEqual({p.name for p in site.iterdir()}, {"index.html", ".nojekyll"})
+        with self.assertRaises(ValueError):
+            publish(self.folder, site, "javascript:alert(1)")
+
+    def test_attention_site(self):
+        site = self.folder.parent / "docs"
+        publish(None, site, "")
+        page = read(site / "index.html")
+        self.assertIn("Attention Is All You Need", page)
+        self.assertIn("https://arxiv.org/pdf/1706.03762", page)
+        self.assertEqual(page, read(ROOT.parent / "docs" / "index.html"))

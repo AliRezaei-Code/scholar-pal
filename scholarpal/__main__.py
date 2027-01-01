@@ -89,12 +89,45 @@ def validate(guide, count):
                         raise ValueError("Use HTTPS references or an empty string")
 
 
+def write_reader(folder, guide, pages, pdf=""):
+    payload = json.dumps([guide, pages, pdf]).replace("<", "\\u003c")
+    write(folder / "index.html", read(ROOT / "reader.html").replace("__DATA__", payload))
+
+
+def publish(folder, site, pdf):
+    """Export only visible fields. Never copy source pages or the agent response."""
+    if folder is None:
+        guide = json.loads(read(ROOT / "attention.json"))
+        count = 15
+        pdf = "https://arxiv.org/pdf/1706.03762"
+    else:
+        if site.resolve() == folder.resolve():
+            raise ValueError("Choose a public directory separate from the study")
+        guide = json.loads(read(folder / "guide.json"))
+        count = len(json.loads(read(folder / "pages.json")))
+    validate(guide, count)
+    if pdf:
+        link = urlsplit(pdf)
+        if link.scheme != "https" or not link.hostname or link.username or link.password:
+            raise ValueError("Provide a public HTTPS PDF URL")
+    schema = json.loads(read(ROOT / "example.json"))
+    public = {}
+    for key, shape in schema.items():
+        if isinstance(shape, list):
+            public[key] = [{k: entry[k] for k in shape[0]} for entry in guide[key]]
+        else:
+            public[key] = guide[key]
+    site.mkdir(parents=True, exist_ok=True)
+    write_reader(site, public, [None] * count, pdf)
+    (site / ".nojekyll").touch()
+    print(f"Review {site / 'index.html'} before committing it to your fork.")
+
+
 def render(folder, audio=False):
     pages = json.loads(read(folder / "pages.json"))
     guide = json.loads(read(folder / "guide.json"))
     validate(guide, len(pages))
-    payload = json.dumps([guide, pages]).replace("<", "\\u003c")
-    write(folder / "index.html", read(ROOT / "reader.html").replace("__DATA__", payload))
+    write_reader(folder, guide, pages)
     script = "\n\n".join(f"Chapter {i}. {c['title']}.\n\n{c['body']}"
                          for i, c in enumerate(guide["chapters"], 1))
     write(folder / "lecture.txt", script)
@@ -122,6 +155,10 @@ def generate(folder, command):
 def main():
     parser = argparse.ArgumentParser(prog="scholar-pal")
     actions = parser.add_subparsers(dest="action", required=True)
+    pages = actions.add_parser("pages", help="Export a public dashboard for GitHub Pages")
+    pages.add_argument("folder", nargs="?", type=Path, help="Study folder (default: Transformer example)")
+    pages.add_argument("--site", type=Path, default=Path("docs"))
+    pages.add_argument("--pdf", default="", help="Public PDF URL for source page links")
     for name in ("demo", "prepare", "run", "build"):
         sub = actions.add_parser(name)
         if name in ("prepare", "run"):
@@ -137,6 +174,8 @@ def main():
     args = parser.parse_args()
     folder = args.folder
     try:
+        if args.action == "pages":
+            return publish(folder, args.site, args.pdf)
         if args.action == "demo":
             prepare(str(ROOT / "sample.md"), folder, "")
             shutil.copy(ROOT / "example.json", folder / "guide.json")

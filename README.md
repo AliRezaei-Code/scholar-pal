@@ -2,6 +2,38 @@
 
 Turn a research paper into a searchable study guide and a chaptered audio lecture with your own coding agent. Open the resulting HTML file directly in your browser. The reader needs no server, account or CDN.
 
+[![Scholar Pal feature tour showing the Transformer guide, math, research lineage, audio player and Pages publishing](media/overview.gif)](media/scholar-pal.mp4)
+
+[Watch the 28-second launch film](https://raw.githubusercontent.com/AliRezaei-Code/scholar-pal/main/media/scholar-pal.mp4) · [Fork Scholar Pal](https://github.com/AliRezaei-Code/scholar-pal/fork) · [Read the original paper](https://arxiv.org/abs/1706.03762)
+
+## Put a paper on your own GitHub Pages site
+
+The repository includes a ready-to-publish dashboard for **Attention Is All You Need** by Vaswani et al. (2017). Explore scaled dot-product attention, listen to 18 short chapters, or follow the research timeline back to earlier translation systems. Page links open the original PDF. The example is an independent teaching guide.
+
+1. **Fork** this repository into your account. Keep the default branch.
+2. In **your fork**, open **Settings → Pages**.
+3. Under **Build and deployment**, choose **Deploy from a branch**, select **main** and **/docs**, then **Save**.
+4. After GitHub finishes deploying, use the link in Pages settings. With the original repository name, the usual URL is `https://YOUR-USERNAME.github.io/scholar-pal/`.
+
+The example works without Python, an agent, API keys or a custom workflow. You can also open [docs/index.html](docs/index.html) locally after cloning. See [GitHub’s Pages instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) for permissions and availability.
+
+### Replace the example with your own dashboard
+
+Clone **your fork**, install the CLI as shown below and generate a study. From your repository root, run
+
+```sh
+scholar-pal run paper.pdf studies/mine --agent codex
+scholar-pal pages studies/mine
+# Open docs/index.html and review every public section before committing.
+git add docs/index.html docs/.nojekyll
+git commit -m "Publish my paper guide"
+git push origin main
+```
+
+Pages automatically redeploys after the push. To make citations clickable, add `--pdf https://arxiv.org/pdf/1706.03762` to the export command, substituting the correct public PDF. Without a URL, citations show the page number. Use `--site docs/another-paper` to publish a second guide at a separate path. Running `scholar-pal pages` without a study restores the Transformer example at the root.
+
+**Publication warning** — The export replaces the destination index.html. It omits raw extracted pages, agent logs and unknown fields, but publishes the guide, transcript, links and any quotations they contain. Review the content and avoid private URLs. GitHub serves everything under docs/. Keep private studies outside that folder and out of Git. Never copy the local study HTML into docs/.
+
 ## Try the two-minute demo
 
 Requires Python 3.10+. From the cloned repository, in a virtual environment, run
@@ -57,7 +89,7 @@ If automatic generation returns invalid JSON, check response.txt in the study fo
 
 ## Privacy and accuracy
 
-The HTML embeds the full extracted paper. Only share it when you have permission. Generated files under studies/ are ignored by Git. Your chosen agent may transmit text to its provider, use tools and incur charges. Use a restricted, read-only agent environment for untrusted documents. The study directory alone is not a sandbox. Review agent permissions before running.
+The private study HTML embeds the full extracted paper. Only share it when you have permission. Generated files under studies/ are ignored by Git. Your chosen agent may transmit text to its provider, use tools and incur charges. Use a restricted, read-only agent environment for untrusted documents. The study directory alone is not a sandbox. Review agent permissions before running.
 
 Validation checks field types, page bounds and HTTPS link format. It cannot verify that a page supports a claim, a derivation is valid or a cited work influenced the authors. Check against the original and review the lecture before relying on it.
 

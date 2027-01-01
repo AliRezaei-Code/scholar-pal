@@ -76,7 +76,7 @@ strong{font-size:21px}
 </footer>
 <dialog><div class="row"><h3></h3><button>Close ×</button></div><pre></pre></dialog>
 <script>
-const [guide,pages]=__DATA__;
+const [guide,pages,pdf]=__DATA__;
 const $=s=>document.querySelector(s);
 const set=(s,t)=>$(s).textContent=t;
 function add(parent,tag,value=''){
@@ -129,7 +129,14 @@ function draw(){
       const head=add(card,'div');
       add(head,'h3',item.title);
       if(key==='chapters')add(head,'button','▶ Listen').onclick=()=>start(i);
-      add(head,'button','p. '+item.page+' ↗').onclick=()=>showSource(item.page);
+      if(pages[item.page-1]!==null){
+        add(head,'button','p. '+item.page+' ↗').onclick=()=>showSource(item.page);
+      }else if(pdf){
+        const source=add(head,'a','p. '+item.page+' ↗');
+        source.href=pdf.split('#')[0]+'#page='+item.page;
+        source.target='_blank';
+        source.rel='noopener noreferrer';
+      }else add(head,'small','p. '+item.page);
       if(key==='math'){
         add(card,'code',item.formula);
         add(card,'p',item.symbols);
